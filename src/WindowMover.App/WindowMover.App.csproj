@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    sOCWindowMover.exe: la ventana (lista de ventanas, mapa de pantallas), los atajos de teclado
+    globales, el icono junto al reloj, el aviso grande en pantalla y los dialogos de atajos, guia,
+    novedades y «Acerca de». La logica esta en WindowMover.Core y Win32 en WindowMover.Engine.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SocWindowMover.App</RootNamespace>
+    <AssemblyName>sOCWindowMover</AssemblyName>
+    <ApplicationTitle>sOC Window Mover</ApplicationTitle>
+    <ApplicationIcon>appicon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UseWPF quita System.IO de los using implicitos. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WindowMover.Core\WindowMover.Core.csproj" />
+    <ProjectReference Include="..\WindowMover.Engine\WindowMover.Engine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="appicon.ico" />
+  </ItemGroup>
+
+</Project>

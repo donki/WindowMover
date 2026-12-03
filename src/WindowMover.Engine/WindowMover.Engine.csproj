@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Las ventanas y las pantallas de verdad, con las API de Win32: pantallas con su nombre, ventanas
+    como las de Alt+Tab y moverlas (normales, maximizadas o minimizadas, y entre pantallas con
+    distinta escala).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>SocWindowMover.Engine</RootNamespace>
+    <AssemblyName>WindowMover.Engine</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WindowMover.Core\WindowMover.Core.csproj" />
+  </ItemGroup>
+
+</Project>

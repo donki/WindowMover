@@ -1,0 +1,22 @@
+[
+  {
+    "version": "2026.12.3.0",
+    "date": "2026-12-03",
+    "es": [
+      "Primera versión: mueve cualquier ventana a otra pantalla eligiéndola en la lista y pulsando la pantalla en el mapa.",
+      "Al elegir una ventana se dice en qué pantalla está (número, nombre, resolución y escala) y se marca en el mapa.",
+      "Atajos de teclado en cualquier aplicación: Ctrl+Alt+Mayús+→ y ← pasan la ventana activa a la pantalla siguiente o anterior, Ctrl+Alt+Mayús+1…9 a esa pantalla y Ctrl+Alt+Mayús+M abre la aplicación con la ventana activa elegida. Se pueden cambiar.",
+      "Las maximizadas siguen maximizadas en la pantalla nueva y las minimizadas salen allí al restaurarlas; el tamaño se adapta a la pantalla.",
+      "Botón para identificar las pantallas (cada una enseña su número) y aviso en la pantalla de destino al mover con el teclado.",
+      "Sigue junto al reloj al cerrar la ventana y puede arrancar con Windows."
+    ],
+    "en": [
+      "First release: move any window to another screen by picking it in the list and clicking the screen on the map.",
+      "Picking a window tells you which screen it is on (number, name, resolution and scale) and marks it on the map.",
+      "Keyboard shortcuts in any app: Ctrl+Alt+Shift+→ and ← send the active window to the next or previous screen, Ctrl+Alt+Shift+1…9 to that screen, and Ctrl+Alt+Shift+M opens the app with the active window picked. They can be changed.",
+      "Maximized windows stay maximized on the new screen and minimized ones come back there; the size adapts to the screen.",
+      "Button to identify the screens (each shows its number) and a notice on the target screen when moving with the keyboard.",
+      "Stays next to the clock when you close the window and can start with Windows."
+    ]
+  }
+]
