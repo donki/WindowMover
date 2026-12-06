@@ -84,8 +84,13 @@ public static class ThemeManager
         DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int));
     }
 
+    /// <summary>En modo aislado, <c>SOC_SANDBOX_THEME=dark|light</c> fija el tema sin tocar el de Windows (pruebas de interfaz).</summary>
+    public const string SandboxThemeVariable = "SOC_SANDBOX_THEME";
+
     private static bool PrefersDark()
     {
+        if (Sandbox.IsOn && Environment.GetEnvironmentVariable(SandboxThemeVariable) is "dark" or "light")
+            return Environment.GetEnvironmentVariable(SandboxThemeVariable) == "dark";
         try
         {
             using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(PersonalizeKey);
@@ -120,20 +125,42 @@ public static class Sandbox
     public static bool IsOn => false;
 #endif
 
+    /// <summary>
+    /// Con <c>SOC_SANDBOX_REAL_PIDS</c> (procesos separados por comas), además del modo aislado: las
+    /// pantallas y las ventanas son las de verdad, pero solo las de esos procesos (las que abre la
+    /// prueba de primer arranque); hay icono junto al reloj, atajos (los de sus ajustes) y avisos en
+    /// pantalla. Nunca se ve ni se mueve otra ventana.
+    /// </summary>
+    public const string RealVariable = "SOC_SANDBOX_REAL_PIDS";
+
+    public static IReadOnlySet<int> AllowedProcesses { get; private set; } = new HashSet<int>();
+
+    public static bool RealWindows => IsOn && AllowedProcesses.Count > 0;
+
     public static string? Folder { get; private set; }
+
+    private static bool _metadataDone;
 
     public static void Apply()
     {
         if (!IsOn)
             return;
         var value = Environment.GetEnvironmentVariable(Variable)!.Trim();
+        AllowedProcesses = ParseProcesses(Environment.GetEnvironmentVariable(RealVariable));
         Folder = Path.IsPathFullyQualified(value) ? value : Path.Combine(Path.GetTempPath(), "sOCWindowMover-sandbox");
         Directory.CreateDirectory(Folder);
         MoverSettings.FilePath = Path.Combine(Folder, "settings.json");
         AppLog.Folder = Folder;
+        if (_metadataDone)
+            return;
+        _metadataDone = true;
         foreach (var type in typeof(Sandbox).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Window)) && !t.IsAbstract))
             Window.ShowActivatedProperty.OverrideMetadata(type, new FrameworkPropertyMetadata(false));
     }
+
+    public static HashSet<int> ParseProcesses(string? text) =>
+        [.. (text ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select(p => int.TryParse(p, out var id) ? id : 0).Where(id => id > 0)];
 }
 
 /// <summary>

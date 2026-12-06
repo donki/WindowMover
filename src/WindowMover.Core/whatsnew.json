@@ -1,5 +1,19 @@
 [
   {
+    "version": "2026.12.6.0",
+    "date": "2026-12-06",
+    "es": [
+      "Las ventanas minimizadas de algunos programas volvían a salir en la pantalla de antes al restaurarlas; ahora salen en la nueva.",
+      "Una ventana minimizada que estaba maximizada vuelve maximizada en la pantalla nueva.",
+      "Con la letra grande de Windows (Tamaño del texto), las ventanas, el menú del reloj y los desplegables se ven más grandes y nada se corta."
+    ],
+    "en": [
+      "Minimized windows of some programs came back on the old screen when restored; now they come back on the new one.",
+      "A minimized window that was maximized comes back maximized on the new screen.",
+      "With Windows' larger text (Text size), windows, the tray menu and drop-downs are larger and nothing is cut off."
+    ]
+  },
+  {
     "version": "2026.12.3.0",
     "date": "2026-12-03",
     "es": [

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Banco de pruebas de sOC Window Mover (General 8.6): la logica de WindowMover.Core (pantallas y su
+    numero, en que pantalla esta una ventana, donde cae al moverla, atajos, ajustes, novedades y
+    textos) contra el escritorio simulado, y las ventanas de la aplicacion en un hilo STA propio,
+    fuera de la pantalla (Ui.cs). Detras de SOC_WM_INTEGRATION=1, el motor de Win32 de verdad moviendo
+    solo una ventana que abre la propia prueba (nunca otra).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>SocWindowMover.Tests</RootNamespace>
+    <AssemblyName>WindowMover.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WindowMover.Core\WindowMover.Core.csproj" />
+    <ProjectReference Include="..\..\src\WindowMover.Engine\WindowMover.Engine.csproj" />
+    <ProjectReference Include="..\..\src\WindowMover.App\WindowMover.App.csproj" />
+  </ItemGroup>
+
+</Project>

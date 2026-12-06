@@ -10,9 +10,18 @@ namespace SocWindowMover.Engine;
 /// Las pantallas y las ventanas de verdad. La aplicación tiene escala por monitor (PerMonitorV2), así
 /// que todo va en píxeles físicos, igual que lo devuelve y lo pide Windows.
 /// </summary>
-public sealed class Win32WindowSystem : IWindowSystem
+/// <param name="excludeProcess">El proceso cuyas ventanas no salen (el de la aplicación); las pruebas
+/// pasan otro para ver las suyas.</param>
+public sealed class Win32WindowSystem(int? excludeProcess = null) : IWindowSystem
 {
-    private readonly int _ownProcess = Environment.ProcessId;
+    private readonly int _ownProcess = excludeProcess ?? Environment.ProcessId;
+
+    /// <summary>El proceso de una ventana (0 si ya no existe).</summary>
+    public static int ProcessIdOf(nint hwnd)
+    {
+        GetWindowThreadProcessId(hwnd, out var pid);
+        return pid;
+    }
 
     // ------------------------------------------------------------------ pantallas
 
@@ -182,14 +191,26 @@ public sealed class Win32WindowSystem : IWindowSystem
             switch (before?.State ?? window.State)
             {
                 case WindowShowState.Minimized:
-                    // Sigue minimizada: solo cambia dónde vuelve a salir al restaurarla.
+                    // Sigue minimizada y vuelve a salir en la pantalla nueva.
                     var placement = new WindowPlacement { length = Marshal.SizeOf<WindowPlacement>() };
                     if (!GetWindowPlacement(hwnd, ref placement))
                         return Error();
-                    placement.rcNormalPosition = Rect.From(ScreenToWorkspace(hwnd, normalBounds));
-                    placement.showCmd = 7; // SW_SHOWMINNOACTIVE
-                    placement.flags = 0;
-                    return SetWindowPlacement(hwnd, ref placement) ? Check(hwnd, before) : Error();
+                    if ((placement.flags & 0x2) != 0)
+                    {
+                        // Estaba maximizada antes de minimizarla (WPF_RESTORETOMAXIMIZED): se cambia
+                        // dónde vuelve a salir y vuelve maximizada en la pantalla nueva.
+                        placement.rcNormalPosition = Rect.From(ScreenToWorkspace(hwnd, normalBounds));
+                        placement.showCmd = 7; // SW_SHOWMINNOACTIVE
+                        placement.flags = 0x2;
+                        return SetWindowPlacement(hwnd, ref placement) ? Check(hwnd, before) : Error();
+                    }
+                    // Cambiar solo el rectángulo normal no basta: hay programas (los de Windows Forms,
+                    // por ejemplo) que se guardan su sitio y vuelven a él al restaurarlos. Se saca un
+                    // instante sin activarla, se lleva y se vuelve a minimizar.
+                    ShowWindow(hwnd, 4 /* SW_SHOWNOACTIVATE */);
+                    var placed = Place(hwnd, normalBounds);
+                    ShowWindow(hwnd, 7 /* SW_SHOWMINNOACTIVE */);
+                    return placed ? Check(hwnd, before) : Error();
 
                 case WindowShowState.Maximized:
                     // Se restaura, se lleva y se vuelve a maximizar: así se maximiza en la pantalla nueva.

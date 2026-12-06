@@ -56,7 +56,7 @@ public partial class MainWindow : Window
     /// <summary>Cerrar la ventana no cierra la aplicación: sigue junto al reloj con los atajos.</summary>
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (App.Exiting || App.Rebuilding || Sandbox.IsOn)
+        if (App.Exiting || App.Rebuilding || (Sandbox.IsOn && !Sandbox.RealWindows))
             return;
         e.Cancel = true;
         Hide();

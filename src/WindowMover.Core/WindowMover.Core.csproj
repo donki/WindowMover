@@ -13,6 +13,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="WindowMover.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="whatsnew.json" LogicalName="SocWindowMover.whatsnew.json" />
   </ItemGroup>
 

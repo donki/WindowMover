@@ -33,9 +33,25 @@ public partial class App : Application
     /// <summary>Se está rehaciendo la ventana principal (cambio de idioma): cerrarla no es salir.</summary>
     public static bool Rebuilding { get; private set; }
 
+    /// <summary>
+    /// El banco de pruebas crea la <see cref="App"/> para tener sus estilos sin arrancarla: WPF llama a
+    /// <see cref="OnStartup"/> en cuanto corre el Dispatcher aunque nadie llame a <c>Run()</c>.
+    /// </summary>
+    public static bool SkipStartup { get; set; }
+
+    /// <summary>Lo que se hace a cada ventana principal antes de enseñarla (el banco la saca de la pantalla).</summary>
+    internal static Action<Window>? BeforeShow { get; set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (SkipStartup)
+            return;
+        Start(e.Args);
+    }
+
+    internal void Start(string[] args)
+    {
         Instance = this;
         GuardAgainstCrashes();
         Sandbox.Apply();
@@ -43,19 +59,23 @@ public partial class App : Application
         if (Settings.Language is { } lang)
             Loc.Use(lang);
         ThemeManager.Apply();
+        TextScale.Register();
 
-        if (Sandbox.IsOn)
+        if (Sandbox.IsOn && !Sandbox.RealWindows)
         {
             Mover = new WindowMoverService(SimulatedWindowSystem.CreateDefault(Loc.Get), () => Settings.Proportional);
         }
         else
         {
-            if (!SingleInstance.Claim())
+            if (!Sandbox.IsOn && !SingleInstance.Claim())
             {
                 Shutdown();
                 return;
             }
-            Mover = new WindowMoverService(new Win32WindowSystem(), () => Settings.Proportional);
+            IWindowSystem system = new Win32WindowSystem();
+            if (Sandbox.RealWindows)
+                system = new RestrictedWindowSystem(system, h => Sandbox.AllowedProcesses.Contains(Win32WindowSystem.ProcessIdOf(h)));
+            Mover = new WindowMoverService(system, () => Settings.Proportional);
             _tray = new TrayIcon(BuildTrayMenu, () => ShowMain());
             Hotkeys = new GlobalHotkeys();
             Hotkeys.Pressed += OnHotkey;
@@ -64,7 +84,7 @@ public partial class App : Application
         }
         Loc.LanguageChanged += OnLanguageChanged;
 
-        var toTray = e.Args.Contains("--tray") && !Sandbox.IsOn;
+        var toTray = args.Contains("--tray") && !Sandbox.IsOn;
         if (toTray)
         {
             if (Hotkeys?.Busy.Count > 0)
@@ -98,7 +118,16 @@ public partial class App : Application
         if (MainView is null)
         {
             MainView = new MainWindow();
-            MainView.Closed += (_, _) => { if (!Rebuilding) MainView = null; };
+            MainView.Closed += (_, _) =>
+            {
+                if (Rebuilding)
+                    return;
+                MainView = null;
+                // En modo aislado no hay icono junto al reloj: cerrar la ventana es salir.
+                if (Sandbox.IsOn && !Sandbox.RealWindows && !SkipStartup)
+                    Shutdown();
+            };
+            BeforeShow?.Invoke(MainView);
         }
         MainView.Show();
         if (MainView.WindowState == WindowState.Minimized)
@@ -173,7 +202,7 @@ public partial class App : Application
     public static string BusyText() =>
         Loc.Format("ErrHotkeysBusy", string.Join(", ", (Hotkeys?.Busy ?? []).Select(a => Loc.Hotkey(Settings.ReadHotkeys()[a]))));
 
-    private void OnHotkey(HotkeyAction action)
+    internal void OnHotkey(HotkeyAction action)
     {
         var target = Mover.System.GetForegroundWindow();
         if (action == HotkeyAction.OpenApp)
@@ -247,13 +276,13 @@ public partial class App : Application
     internal ContextMenu BuildTrayMenu()
     {
         var menu = new ContextMenu { Style = (Style)FindResource("TrayMenu") };
-        menu.Items.Add(TrayIcon.Item(Loc.Get("TrayOpen"), "", () => ShowMain()));
-        menu.Items.Add(TrayIcon.Item(Loc.Get("ActionIdentify"), "", () => OverlayWindow.Identify(Mover.Screens())));
+        menu.Items.Add(TrayIcon.Item(Loc.Get("TrayOpen"), "", () => ShowMain(), id: "TrayOpen"));
+        menu.Items.Add(TrayIcon.Item(Loc.Get("ActionIdentify"), "", () => OverlayWindow.Identify(Mover.Screens()), id: "TrayIdentify"));
         menu.Items.Add(TrayIcon.Item(Loc.Get("ActionSettings"), "", () => ShowSettings(MainView)));
         menu.Items.Add(TrayIcon.Item(Loc.Get("ActionGuide"), "", () => { ShowMain(); Dialogs.ShowModal(new GuideWindow { Owner = MainView }); }));
         menu.Items.Add(TrayIcon.Item(Loc.Get("ActionAbout"), "", () => { ShowMain(); Dialogs.ShowModal(new AboutWindow { Owner = MainView }); }));
         menu.Items.Add(TrayIcon.Separator());
-        menu.Items.Add(TrayIcon.Item(Loc.Get("TrayExit"), "", ExitApp, danger: true));
+        menu.Items.Add(TrayIcon.Item(Loc.Get("TrayExit"), "", ExitApp, danger: true, id: "TrayExit"));
         return menu;
     }
 

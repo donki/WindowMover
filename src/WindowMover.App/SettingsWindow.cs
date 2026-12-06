@@ -160,11 +160,7 @@ public sealed class SettingsWindow : Window
     private void Capture(HotkeyAction action, KeyEventArgs e)
     {
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
-        var mods = KeyModifiers.None;
-        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) mods |= KeyModifiers.Ctrl;
-        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) mods |= KeyModifiers.Alt;
-        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) mods |= KeyModifiers.Shift;
-        if (Keyboard.IsKeyDown(Key.LWin) || Keyboard.IsKeyDown(Key.RWin)) mods |= KeyModifiers.Win;
+        var mods = ReadModifiers();
 
         if (mods == KeyModifiers.None && key is Key.Tab or Key.Escape)
             return;
@@ -185,6 +181,17 @@ public sealed class SettingsWindow : Window
         }
         Set(action, hotkey);
     }
+
+    /// <summary>Las teclas de control pulsadas ahora (el banco de pruebas pone las suyas).</summary>
+    internal static Func<KeyModifiers> ReadModifiers { get; set; } = () =>
+    {
+        var mods = KeyModifiers.None;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) mods |= KeyModifiers.Ctrl;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) mods |= KeyModifiers.Alt;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) mods |= KeyModifiers.Shift;
+        if (Keyboard.IsKeyDown(Key.LWin) || Keyboard.IsKeyDown(Key.RWin)) mods |= KeyModifiers.Win;
+        return mods;
+    };
 
     private void ShowBusy(IEnumerable<HotkeyAction> busy)
     {

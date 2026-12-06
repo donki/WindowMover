@@ -132,7 +132,7 @@ public sealed class TrayIcon : IDisposable
     }
 
     /// <summary>Un elemento del menú con su icono plano (glifo de Segoe Fluent Icons).</summary>
-    public static MenuItem Item(string text, string glyph, Action action, bool enabled = true, bool danger = false)
+    public static MenuItem Item(string text, string glyph, Action action, bool enabled = true, bool danger = false, string? id = null)
     {
         var item = new MenuItem
         {
@@ -147,6 +147,8 @@ public sealed class TrayIcon : IDisposable
                 Foreground = (Brush)Application.Current.FindResource(danger ? "Danger" : "PrimaryText"),
             },
         };
+        if (id is not null)
+            System.Windows.Automation.AutomationProperties.SetAutomationId(item, id);
         item.Click += (_, _) => action();
         return item;
     }

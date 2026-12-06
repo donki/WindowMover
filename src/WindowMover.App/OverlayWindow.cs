@@ -116,7 +116,7 @@ public sealed class OverlayWindow : Window
 
     private static void Show(OverlayWindow w)
     {
-        if (Services.Sandbox.IsOn)
+        if (Services.Sandbox.IsOn && !Services.Sandbox.RealWindows)
             return;
         Open.Add(w);
         w.Show();

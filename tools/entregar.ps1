@@ -32,9 +32,12 @@ if ([version]$primera -ne [version]$Version) {
     throw "whatsnew.json empieza por $primera y no por ${Version}: escribe antes las novedades (General 6.7)."
 }
 
-# 2. Compila (el banco de pruebas, General 8.6, aún no existe: cuando exista, va aquí en verde).
+# 2. Compila y pasa el banco de pruebas (General 8.6), que tiene que estar en verde. Las pruebas de
+#    interfaz y las de integración sacan ventanas: van aparte (tools\cobertura.ps1 -Integracion -Interfaz).
 dotnet build WindowMover.slnx -c Debug -nologo -v q -m:1 -nodeReuse:false
 if ($LASTEXITCODE -ne 0) { throw 'No compila.' }
+dotnet test tests\WindowMover.Tests --no-build -nologo
+if ($LASTEXITCODE -ne 0) { throw 'El banco de pruebas falla.' }
 
 # 3. Exe autocontenido de un solo fichero.
 Remove-Item -Recurse -Force publish -ErrorAction SilentlyContinue

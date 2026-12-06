@@ -4,4 +4,8 @@
     <Project Path="src/WindowMover.Core/WindowMover.Core.csproj" />
     <Project Path="src/WindowMover.Engine/WindowMover.Engine.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WindowMover.Tests/WindowMover.Tests.csproj" />
+    <Project Path="tests/WindowMover.UITests/WindowMover.UITests.csproj" />
+  </Folder>
 </Solution>

@@ -24,6 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="WindowMover.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\WindowMover.Core\WindowMover.Core.csproj" />
     <ProjectReference Include="..\WindowMover.Engine\WindowMover.Engine.csproj" />
   </ItemGroup>
